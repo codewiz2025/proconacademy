@@ -40,6 +40,35 @@
     var errorEl = document.getElementById("form-error");
     var noteEl = document.getElementById("form-note");
     var submitButton = document.getElementById("enquiry-submit");
+    var successDialog = document.getElementById("success-dialog");
+    var successClose = document.getElementById("success-close");
+    var confettiContainer = document.getElementById("success-confetti");
+
+    function showSuccess(data) {
+      noteEl.textContent = data.confirmationSent
+        ? "Your enquiry has been sent. A confirmation email is on its way."
+        : "Your enquiry has been sent to Procon Comprehensive Academy. The team will get back to you shortly.";
+      if (!successDialog) return;
+      if (confettiContainer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        var pieces = document.createDocumentFragment();
+        for (var i = 0; i < 36; i += 1) {
+          var piece = document.createElement("span");
+          piece.className = "confetti-piece";
+          piece.style.left = Math.round(Math.random() * 100) + "%";
+          piece.style.setProperty("--drift", Math.round(Math.random() * 120 - 60) + "px");
+          piece.style.animationDelay = Math.round(Math.random() * 350) + "ms";
+          pieces.appendChild(piece);
+        }
+        confettiContainer.replaceChildren(pieces);
+        window.setTimeout(function () { confettiContainer.replaceChildren(); }, 2200);
+      }
+      successDialog.showModal();
+      if (successClose) successClose.focus();
+    }
+
+    if (successClose && successDialog) {
+      successClose.addEventListener("click", function () { successDialog.close(); });
+    }
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -74,9 +103,9 @@
             return data;
           });
         })
-        .then(function () {
+        .then(function (data) {
           form.reset();
-          noteEl.textContent = "Thank you. Your enquiry has been sent to Procon Comprehensive Academy and JayTech.";
+          showSuccess(data);
         })
         .catch(function (error) {
           errorEl.hidden = false;

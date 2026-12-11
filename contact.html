@@ -32,6 +32,7 @@
         <a href="admissions.html">Admissions</a>
         <a href="gallery.html">Gallery</a>
         <a href="contact.html" aria-current="page">Contact</a>
+        <a href="https://procon-portal.mathplus.workers.dev/" target="_blank" rel="noopener noreferrer">Portal</a>
         <a class="btn btn-navy" href="contact.html">Enquire</a>
       </nav>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav">
@@ -47,6 +48,7 @@
       <a href="admissions.html">Admissions</a>
       <a href="gallery.html">Gallery</a>
       <a href="contact.html" aria-current="page">Contact</a>
+      <a href="https://procon-portal.mathplus.workers.dev/" target="_blank" rel="noopener noreferrer">Portal</a>
     </nav>
   </header>
 
@@ -92,8 +94,8 @@
               <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0803 000 0000">
             </label>
             <label>
-              <span>Your email <em>Optional</em></span>
-              <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+              <span>Your email</span>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
             </label>
             <label>
               <span>Child’s name <em>Optional</em></span>
@@ -123,11 +125,22 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7A2.5 2.5 0 0 1 16.5 16H9l-4 3.2V6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
             Send enquiry
           </button>
-          <p class="form-note" id="form-note" role="status" aria-live="polite">Your enquiry will be emailed to the school and JayTech. We’ll use your email address to reply if you provide it.</p>
+          <p class="form-note" id="form-note" role="status" aria-live="polite">Your enquiry will be emailed to the school and JayTech. A confirmation will be sent to your email address.</p>
         </form>
       </div>
     </section>
   </main>
+
+  <dialog class="success-dialog" id="success-dialog" aria-labelledby="success-title" aria-describedby="success-description">
+    <div class="success-confetti" id="success-confetti" aria-hidden="true"></div>
+    <div class="success-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3"/><path d="m14 24 7 7 14-15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <p class="success-kicker">Enquiry received</p>
+    <h2 id="success-title">Your message has been sent successfully</h2>
+    <p id="success-description">Your enquiry has been sent to Procon Comprehensive Academy. The team will get back to you shortly.</p>
+    <button class="btn btn-ribbon success-close" id="success-close" type="button">Continue browsing</button>
+  </dialog>
 
   <footer class="footer">
     <div class="wrap footer-grid">

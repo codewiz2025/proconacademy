@@ -90,8 +90,8 @@ module.exports = async function handler(req, res) {
   if (name.length < 2) {
     return respond(res, 400, { error: "Please enter your name." });
   }
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return respond(res, 400, { error: "Please enter a valid email address." });
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return respond(res, 400, { error: "Please enter a valid email address so we can send you a confirmation." });
   }
   if (!allowedLevels.includes(level)) {
     return respond(res, 400, { error: "Please choose a valid school level." });
@@ -146,7 +146,41 @@ module.exports = async function handler(req, res) {
       return respond(res, 502, { error: "The email service could not send your enquiry. Please try again later." });
     }
 
-    return respond(res, 200, { ok: true });
+    var confirmationSent = false;
+    if (email) {
+      try {
+        var confirmationResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + apiKey,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            from: from,
+            to: [email],
+            subject: "We received your enquiry | Procon Comprehensive Academy",
+            text: [
+              "Hello " + name + ",",
+              "",
+              "Your enquiry has been sent to Procon Comprehensive Academy. Our team will get back to you shortly.",
+              "",
+              "For your reference, your message was:",
+              message,
+              "",
+              "Procon Comprehensive Academy"
+            ].join("\n")
+          })
+        });
+        confirmationSent = confirmationResponse.ok;
+        if (!confirmationSent) {
+          console.error("Resend could not deliver the enquiry confirmation:", confirmationResponse.status, await confirmationResponse.text());
+        }
+      } catch (confirmationError) {
+        console.error("Enquiry confirmation email request failed:", confirmationError);
+      }
+    }
+
+    return respond(res, 200, { ok: true, confirmationSent: confirmationSent });
   } catch (error) {
     console.error("Enquiry email request failed:", error);
     return respond(res, 502, { error: "We could not reach the email service. Please try again later." });
