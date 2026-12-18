@@ -1,5 +1,6 @@
 var recipients = [
   "proconcomprehensiveacademy@gmail.com",
+  "admin@proconacademy.com",
   "admin.jaytech@gmail.com"
 ];
 // Best-effort per-instance protection; use Vercel Firewall for shared rate limits.
