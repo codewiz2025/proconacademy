@@ -137,6 +137,10 @@ p { text-wrap: pretty; }
 .page-hero h1 { margin-bottom: 0.5rem; font-size: clamp(2.4rem, 6vw, 4rem); }
 .page-hero .lede { color: var(--ink); }
 .page-hero .kicker-mist { color: var(--blue); }
+.subnav { border-bottom: 1px solid var(--line); background: var(--white); }
+.subnav .wrap { display: flex; flex-wrap: wrap; gap: 0.65rem; padding-block: 0.9rem; }
+.subnav a { display: inline-flex; min-height: 2.6rem; align-items: center; justify-content: center; padding: 0.45rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--navy); font-size: 0.9rem; font-weight: 700; text-decoration: none; transition: background 160ms ease, color 160ms ease, border-color 160ms ease; }
+.subnav a:hover, .subnav a:focus-visible { border-color: var(--blue); background: var(--blue); color: var(--white); }
 .section-tint { background: var(--paper); }
 .section-navy { padding-block: 3rem; background: var(--navy); color: var(--white); }
 .section-navy h2, .section-navy h3 { color: var(--white); }
@@ -172,6 +176,9 @@ p { text-wrap: pretty; }
 .contact-list { margin: 0; padding: 0; list-style: none; }
 .contact-list a { display: flex; gap: 0.75rem; padding-block: 0.65rem; text-decoration: none; overflow-wrap: anywhere; }
 .contact-list svg, .contact-card svg { width: 1.4rem; height: 1.4rem; flex-shrink: 0; color: var(--blue); }
+.contact-card { display: flex; align-items: flex-start; gap: 0.75rem; min-width: 0; }
+.contact-card > span { display: grid; gap: 0.25rem; min-width: 0; overflow-wrap: anywhere; }
+.contact-card strong { display: block; }
 .hint, .form-note { display: block; color: var(--ink); font-size: 0.84rem; }
 .form { display: flex; flex-direction: column; gap: 0.9rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 0.9rem; background: var(--white); }
 .form h2 { margin-bottom: 0; }
@@ -201,6 +208,10 @@ p { text-wrap: pretty; }
 .success-kicker { color: var(--blue); font-weight: 700; }
 .success-close { background: var(--blue); color: var(--white); }
 .success-confetti { display: none; }
+.whatsapp-float { position: fixed; right: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 40; display: grid; width: 3.65rem; height: 3.65rem; place-items: center; border: 2px solid var(--white); border-radius: 50%; background: #25d366; color: var(--white); box-shadow: 0 0.5rem 1.5rem rgba(22, 50, 79, 0.22); transition: transform 160ms ease, box-shadow 160ms ease; }
+.whatsapp-float:hover { transform: translateY(-3px); box-shadow: 0 0.75rem 1.7rem rgba(22, 50, 79, 0.28); }
+.whatsapp-float svg { width: 2rem; height: 2rem; }
+.whatsapp-float:focus-visible { outline: 3px solid var(--navy); outline-offset: 4px; }
 @media (min-width: 640px) {
   .hero-grid { grid-template-columns: 0.95fr 1.05fr; gap: 2.5rem; padding-block: 4.5rem 3rem; }
   .hero-visual { padding-left: 0; }
@@ -213,7 +224,9 @@ p { text-wrap: pretty; }
   .story-visual img { height: 31rem; }
   .visit-panel { flex-direction: row; align-items: center; justify-content: space-between; padding: 3rem; }
   .footer-grid { grid-template-columns: 1.4fr 0.7fr 1.2fr; gap: 3rem; }
-  .levels, .strip, .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .levels, .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .level .split-wide { grid-template-columns: 1fr; }
   .pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .why { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .contact-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -229,6 +242,8 @@ p { text-wrap: pretty; }
   .section { padding-block: 5rem; }
   .hero-visual { padding-right: 0.8rem; }
   .contact-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .level .split-wide { grid-template-columns: 0.95fr 1.05fr 0.9fr; gap: 1.5rem; align-items: center; }
   .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 500px) {
@@ -258,8 +273,14 @@ p { text-wrap: pretty; }
 .admissions-steps .step-n { flex: 0 0 auto; }
 .admissions-steps h3 { margin: 0.2rem 0 0.45rem; font-size: 1.1rem; }
 .admissions-steps p { margin: 0; font-size: 0.91rem; }
-.level-photo { margin: 1.2rem 0 0; }
-.level-photo img { height: clamp(13rem, 30vw, 19rem); border-radius: 0.65rem; }
+.level-photo { min-width: 0; margin: 0; }
+.level-photo img { height: auto; aspect-ratio: 4 / 3; border-radius: 0.65rem; }
+.level .ticks { align-self: center; margin: 0; padding: 1.25rem 1.5rem 1.25rem 2.4rem; line-height: 1.7; }
+.level .ticks li + li { margin-top: 0.25rem; }
+.level .num-big { margin-bottom: 0.55rem; font-size: 0.82rem; letter-spacing: 0.1em; }
+.level h2 { margin-bottom: 0.65rem; font-size: clamp(1.65rem, 2.5vw, 2.2rem); }
+.level .subtitle { margin-bottom: 0.55rem; color: var(--navy); font-weight: 700; }
+.level .body { margin-bottom: 0; line-height: 1.7; }
 .photo-card { margin: 0; }
 .photo-card img { height: 100%; min-height: 16rem; border-radius: 0.65rem; }
 .gallery { grid-auto-flow: dense; gap: 0.85rem; }
@@ -268,10 +289,9 @@ p { text-wrap: pretty; }
 .gallery img { height: 14rem; aspect-ratio: 4 / 3; border-radius: 0.65rem; transition: transform 220ms ease; }
 .gallery button:hover img, .gallery button:focus-visible img { transform: scale(1.025); }
 .gallery button > span { display: none; }
-.gallery .wide img { height: 20rem; }
-.gallery-small { margin-top: 1rem; }
-.gallery-small img { height: 12rem; }
-.gallery .small img { height: 12rem; }
+.gallery .wide img, .gallery-small img, .gallery .small img { height: 14rem; }
+.gallery + .h-sm { margin-top: 2.5rem; }
+.gallery-small { margin-top: 1.5rem; }
 .lightbox-bar { min-height: 3.25rem; justify-content: flex-end; padding: 0.35rem 0.5rem; }
 @media (min-width: 640px) {
   .admissions-hero-grid { grid-template-columns: 1fr 0.9fr; gap: 3rem; }
@@ -283,7 +303,7 @@ p { text-wrap: pretty; }
   .about-photo-grid img, .about-photo-grid img:first-child { height: 11rem; }
   .about-photo-grid img:first-child { grid-column: 1 / -1; height: 15rem; }
   .admissions-steps { grid-template-columns: 1fr; }
-  .gallery .wide img { height: 15rem; }
+  .gallery .wide img { height: 14rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
