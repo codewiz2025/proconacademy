@@ -17,7 +17,6 @@
   var lightbox = document.getElementById("lightbox");
   if (lightbox) {
     var lightboxImg = document.getElementById("lightbox-img");
-    var lightboxCaption = document.getElementById("lightbox-caption");
     var closeLightbox = function () {
       lightbox.hidden = true;
       lightboxImg.removeAttribute("src");
@@ -26,7 +25,6 @@
       button.addEventListener("click", function () {
         lightboxImg.src = button.getAttribute("data-full");
         lightboxImg.alt = button.querySelector("img").alt;
-        lightboxCaption.textContent = button.getAttribute("data-caption");
         lightbox.hidden = false;
       });
     });
