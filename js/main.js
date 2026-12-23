@@ -14,40 +14,58 @@
     });
   }
 
-  // Progressive scroll reveals with a reliable scroll fallback.
-  var revealTargets = document.querySelectorAll(
-    "main > section, main .stage-card, main .story-visual, main .story-copy, main .campus-feature, main .visit-panel, main .excursion-section, main .gallery > li, main .level, main .photo-card, main .about-photo-grid img, main .pillars > li, main .steps > li, main .contact-card, main .head-row"
-  );
-  var revealObserver = null;
-  function revealVisibleItems() {
-    var viewHeight = window.innerHeight || document.documentElement.clientHeight;
-    revealTargets.forEach(function (item) {
-      if (item.classList.contains("scroll-revealed")) return;
-      var rect = item.getBoundingClientRect();
-      if (rect.top < viewHeight * 0.92 && rect.bottom > 0) {
-        item.classList.add("scroll-revealed");
-        if (revealObserver) revealObserver.unobserve(item);
-      }
-    });
-  }
-  revealTargets.forEach(function (item, index) {
-    item.classList.add("scroll-reveal");
-    item.style.setProperty("--reveal-delay", (index % 3) * 100 + "ms");
-  });
-  if ("IntersectionObserver" in window) {
-    revealObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("scroll-revealed");
-          revealObserver.unobserve(entry.target);
-        }
+  // Scroll animations. Content is only hidden once this script runs, and not at all for reduced motion.
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion) {
+    var groups = [
+      ["up", ".page-hero .wrap > *:not(.admissions-hero-grid), .section-heading, .head-row, .story-copy > *, .excursion-section > :not(.gallery), .pillars > li, .steps > li, .faq details, .contact-card, .card.visit, .cta-row > *, .footer-grid > *"],
+      ["zoom", ".stage-card, .campus-feature, .gallery > li, .about-photo-grid img, .visit-panel"],
+      ["left", ".story-visual, .split > :nth-child(odd), .admissions-hero-grid > :first-child, .contact-grid > :first-child"],
+      ["right", ".split > :nth-child(even), .admissions-hero-grid > :last-child, .contact-grid > :last-child"]
+    ];
+    var pending = [];
+    groups.forEach(function (group) {
+      document.querySelectorAll(group[1]).forEach(function (item) {
+        if (pending.indexOf(item) !== -1) return;
+        var position = Array.prototype.indexOf.call(item.parentNode.children, item);
+        item.setAttribute("data-anim", group[0]);
+        item.style.setProperty("--reveal-delay", (position % 4) * 110 + "ms");
+        item.classList.add("scroll-reveal");
+        pending.push(item);
       });
-    }, { threshold: 0.04, rootMargin: "0px 0px -5% 0px" });
-    revealTargets.forEach(function (item) { revealObserver.observe(item); });
+    });
+
+    var progress = document.createElement("div");
+    progress.className = "scroll-progress";
+    progress.setAttribute("aria-hidden", "true");
+    document.body.appendChild(progress);
+
+    var queued = false;
+    var update = function () {
+      queued = false;
+      var viewHeight = window.innerHeight;
+      var scrollable = document.documentElement.scrollHeight - viewHeight;
+      var atEnd = window.scrollY >= scrollable - 4;
+      progress.style.transform = "scaleX(" + (scrollable > 0 ? window.scrollY / scrollable : 0) + ")";
+      pending = pending.filter(function (item) {
+        if (!atEnd && item.getBoundingClientRect().top > viewHeight * 0.9) return true;
+        item.classList.add("scroll-revealed");
+        // Drop the helper classes afterwards so hover effects work normally.
+        window.setTimeout(function () {
+          item.classList.remove("scroll-reveal", "scroll-revealed");
+        }, 1500);
+        return false;
+      });
+    };
+    var requestUpdate = function () {
+      if (!queued) { queued = true; window.requestAnimationFrame(update); }
+    };
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+    window.addEventListener("load", requestUpdate);
+    // Wait one painted frame so items already on screen animate in too.
+    window.requestAnimationFrame(requestUpdate);
   }
-  window.addEventListener("scroll", revealVisibleItems, { passive: true });
-  window.addEventListener("resize", revealVisibleItems);
-  window.requestAnimationFrame(revealVisibleItems);
 
   var lightbox = document.getElementById("lightbox");
   if (lightbox) {
@@ -68,55 +86,58 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lightbox.hidden) closeLightbox(); });
   }
 
-  // True two-layer crossfade: outgoing image fades away above incoming image.
+  // Hero slideshow: the next photo dissolves in over the current one.
   var heroCarousel = document.querySelector(".hero-slideshow");
   if (heroCarousel) {
     var heroSlides = Array.prototype.slice.call(heroCarousel.querySelectorAll(".hero-image"));
+    var captionBox = heroCarousel.querySelector(".image-caption");
     var slideCaption = heroCarousel.querySelector(".slide-caption");
     var activeSlide = 0;
     var slideTimer = null;
-    var changing = false;
-    heroSlides.forEach(function (slide) {
-      slide.loading = "eager";
-      slide.decoding = "async";
-      slide.classList.remove("is-leaving");
-    });
-    function showSlide(index) {
-      if (heroSlides.length < 2 || changing) return;
-      changing = true;
-      var nextIndex = (index + heroSlides.length) % heroSlides.length;
-      var outgoing = heroSlides[activeSlide];
-      var incoming = heroSlides[nextIndex];
-      incoming.classList.remove("is-leaving");
-      incoming.classList.add("is-active");
-      incoming.setAttribute("aria-hidden", "false");
-      outgoing.classList.remove("is-active");
-      outgoing.classList.add("is-leaving");
-      outgoing.setAttribute("aria-hidden", "true");
-      activeSlide = nextIndex;
-      if (slideCaption) slideCaption.textContent =
-        incoming.getAttribute("data-caption") || "Life at Procon Comprehensive Academy.";
-      window.setTimeout(function () {
-        outgoing.classList.remove("is-leaving");
-        changing = false;
-      }, 1500);
-    }
+    var SLIDE_MS = 5000;
+
     heroSlides.forEach(function (slide, index) {
+      slide.loading = "eager";
       if (index !== 0) slide.setAttribute("aria-hidden", "true");
     });
-    if (heroSlides.length > 1) {
+
+    var showSlide = function (index) {
+      var incoming = heroSlides[index];
+      var reveal = function () {
+        var outgoing = heroSlides[activeSlide];
+        heroSlides.forEach(function (slide) { slide.classList.remove("is-previous"); });
+        outgoing.classList.remove("is-active");
+        outgoing.classList.add("is-previous");
+        outgoing.setAttribute("aria-hidden", "true");
+        incoming.classList.add("is-active");
+        incoming.setAttribute("aria-hidden", "false");
+        activeSlide = index;
+        if (!slideCaption) return;
+        captionBox.classList.add("is-changing");
+        window.setTimeout(function () {
+          slideCaption.textContent = incoming.getAttribute("data-caption") || "Life at Procon Comprehensive Academy.";
+          captionBox.classList.remove("is-changing");
+        }, 450);
+      };
+      // Only start the fade once the photo has downloaded, so it never pops in half-loaded.
+      if (incoming.decode) incoming.decode().then(reveal, reveal);
+      else reveal();
+    };
+
+    var start = function () {
+      if (slideTimer || heroSlides.length < 2) return;
       slideTimer = window.setInterval(function () {
-        showSlide(activeSlide + 1);
-      }, 2500);
-      document.addEventListener("visibilitychange", function () {
-        if (document.hidden && slideTimer) {
-          window.clearInterval(slideTimer);
-          slideTimer = null;
-        } else if (!document.hidden && !slideTimer) {
-          slideTimer = window.setInterval(function () { showSlide(activeSlide + 1); }, 2500);
-        }
-      });
-    }
+        showSlide((activeSlide + 1) % heroSlides.length);
+      }, SLIDE_MS);
+    };
+    var stop = function () {
+      window.clearInterval(slideTimer);
+      slideTimer = null;
+    };
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop(); else start();
+    });
+    start();
   }
 
   var whatsappLink = document.createElement("a");
