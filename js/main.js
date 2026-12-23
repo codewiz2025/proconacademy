@@ -54,18 +54,8 @@
   var heroCarousel = document.querySelector(".hero-slideshow");
   if (heroCarousel) {
     var heroSlides = Array.prototype.slice.call(heroCarousel.querySelectorAll(".hero-image"));
-    var slideCount = heroCarousel.querySelector(".slide-count");
-    var previousSlide = heroCarousel.querySelector(".slide-prev");
-    var nextSlide = heroCarousel.querySelector(".slide-next");
-    var toggleSlideshow = heroCarousel.querySelector(".slide-toggle");
     var slideCaption = heroCarousel.querySelector(".slide-caption");
     var activeSlide = 0;
-    var isPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var timer;
-    if (isPaused) {
-      toggleSlideshow.textContent = "▶";
-      toggleSlideshow.setAttribute("aria-label", "Play slideshow");
-    }
 
     function showSlide(index) {
       activeSlide = (index + heroSlides.length) % heroSlides.length;
@@ -74,30 +64,11 @@
         slide.classList.toggle("is-active", isActive);
         slide.setAttribute("aria-hidden", isActive ? "false" : "true");
       });
-      slideCount.textContent = (activeSlide + 1) + " / " + heroSlides.length;
       slideCaption.textContent = heroSlides[activeSlide].getAttribute("data-caption") || "Life at Procon Comprehensive Academy.";
     }
 
     showSlide(0);
-
-    function restartSlideshow() {
-      window.clearInterval(timer);
-      if (!isPaused) timer = window.setInterval(function () { showSlide(activeSlide + 1); }, 6000);
-    }
-
-    previousSlide.addEventListener("click", function () { showSlide(activeSlide - 1); restartSlideshow(); });
-    nextSlide.addEventListener("click", function () { showSlide(activeSlide + 1); restartSlideshow(); });
-    toggleSlideshow.addEventListener("click", function () {
-      isPaused = !isPaused;
-      toggleSlideshow.textContent = isPaused ? "▶" : "Ⅱ";
-      toggleSlideshow.setAttribute("aria-label", isPaused ? "Play slideshow" : "Pause slideshow");
-      restartSlideshow();
-    });
-    heroCarousel.addEventListener("mouseenter", function () { window.clearInterval(timer); });
-    heroCarousel.addEventListener("mouseleave", restartSlideshow);
-    heroCarousel.addEventListener("focusin", function () { window.clearInterval(timer); });
-    heroCarousel.addEventListener("focusout", restartSlideshow);
-    restartSlideshow();
+    window.setInterval(function () { showSlide(activeSlide + 1); }, 1500);
   }
 
   var whatsappLink = document.createElement("a");
