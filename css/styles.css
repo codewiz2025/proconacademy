@@ -370,3 +370,84 @@ p { text-wrap: pretty; }
 }
 .hero-image:not(.is-active) { filter: saturate(0.98) contrast(1.01); }
 .hero-image.is-active { filter: saturate(1.07) contrast(1.045); }
+
+
+/* Strong, unmistakable scroll-in motion across page content */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 54px, 0) scale(0.975);
+  filter: blur(3px);
+  transition:
+    opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 850ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 850ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+.scroll-reveal.scroll-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+.scroll-revealed { opacity: 1; }
+.about-life {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #f5f8fc 0%, #ffffff 58%, #edf3f9 100%);
+}
+.about-life .head-row {
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+.about-life .head-row h2 {
+  max-width: 17ch;
+  line-height: 1.08;
+}
+.about-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.8rem, 1.8vw, 1.35rem);
+  align-items: stretch;
+}
+.about-photo-grid img,
+.about-photo-grid img:first-child {
+  display: block;
+  width: 100%;
+  height: clamp(14rem, 25vw, 21rem);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 1rem;
+  box-shadow: 0 14px 34px rgba(11, 33, 72, 0.12);
+  transition: transform 500ms cubic-bezier(0.2, 0.65, 0.3, 1), box-shadow 500ms ease;
+}
+.about-photo-grid img:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 42px rgba(11, 33, 72, 0.18);
+}
+.hero-slideshow { isolation: isolate; }
+.hero-image {
+  opacity: 0;
+  transform: scale(1.065);
+  transition: opacity 1600ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 6000ms cubic-bezier(0.2, 0.65, 0.3, 1),
+              filter 1600ms ease;
+  will-change: opacity, transform;
+}
+.hero-image.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (max-width: 700px) {
+  .about-photo-grid { grid-template-columns: 1fr; }
+  .about-photo-grid img,
+  .about-photo-grid img:first-child { height: 15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal, .scroll-reveal.scroll-revealed,
+  .hero-image, .about-photo-grid img {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}
