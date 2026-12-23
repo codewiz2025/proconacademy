@@ -68,7 +68,7 @@
     }
 
     showSlide(0);
-    window.setInterval(function () { showSlide(activeSlide + 1); }, 1500);
+    window.setInterval(function () { showSlide(activeSlide + 1); }, 2500);
   }
 
   var whatsappLink = document.createElement("a");
