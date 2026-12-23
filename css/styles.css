@@ -480,3 +480,28 @@ p { text-wrap: pretty; }
   .about-photo-grid { grid-template-columns: 1fr; }
   .about-photo-grid img, .about-photo-grid img:first-child { grid-column: auto; height: 15rem; }
 }
+
+
+/* Layered slideshow crossfade: incoming fades in, outgoing fades out above it. */
+.hero-slideshow { isolation: isolate; }
+.hero-slideshow .hero-image {
+  z-index: 1;
+  opacity: 0;
+  transform: scale(1.035);
+  transition: opacity 1450ms cubic-bezier(.22,.61,.36,1),
+              transform 4200ms cubic-bezier(.2,.65,.3,1);
+  will-change: opacity, transform;
+}
+.hero-slideshow .hero-image.is-active {
+  z-index: 2;
+  opacity: 1;
+  transform: scale(1);
+}
+.hero-slideshow .hero-image.is-leaving {
+  z-index: 3;
+  opacity: 0;
+  transform: scale(1.025);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slideshow .hero-image { transition: none; transform: none; }
+}
