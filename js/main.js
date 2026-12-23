@@ -14,22 +14,30 @@
     });
   }
 
-  var revealTargets = document.querySelectorAll(".section-heading, .stage-card, .story-visual, .story-copy, .campus-feature, .visit-panel, .page-hero .wrap, .excursion-section, .gallery li, .level-photo, .photo-card");
-  if (revealTargets.length && "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    revealTargets.forEach(function (target, index) {
-      target.setAttribute("data-reveal", "");
-      target.style.setProperty("--reveal-delay", (index % 4) * 70 + "ms");
-    });
-    document.body.classList.add("reveal-ready");
-    var revealObserver = new IntersectionObserver(function (entries, observer) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
+  // Robust scroll reveal: animate the main content, sections and cards.
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var revealTargets = document.querySelectorAll(
+    "main > section, main .section-heading, main .stage-card, main .story-visual, main .story-copy, main .campus-feature, main .visit-panel, main .excursion-section, main .gallery > li, main .level-photo, main .photo-card, main .about-photo-grid img, main .pillars > li, main .steps > li, main .contact-cards > *"
+  );
+  if (revealTargets.length) {
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      revealTargets.forEach(function (target) { target.classList.add("scroll-revealed"); });
+    } else {
+      revealTargets.forEach(function (target, index) {
+        target.classList.add("scroll-reveal");
+        target.style.setProperty("--reveal-delay", (index % 3) * 110 + "ms");
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
-    revealTargets.forEach(function (target) { revealObserver.observe(target); });
+      // Reveal the first viewport immediately; observer handles the rest.
+      var revealObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("scroll-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -45px 0px" });
+      revealTargets.forEach(function (target) { revealObserver.observe(target); });
+    }
   }
 
   var lightbox = document.getElementById("lightbox");
@@ -51,30 +59,48 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lightbox.hidden) closeLightbox(); });
   }
 
+  // Reliable hero carousel: eagerly load every slide and keep rotating.
   var heroCarousel = document.querySelector(".hero-slideshow");
   if (heroCarousel) {
     var heroSlides = Array.prototype.slice.call(heroCarousel.querySelectorAll(".hero-image"));
     var slideCaption = heroCarousel.querySelector(".slide-caption");
     var activeSlide = 0;
+    var carouselTimer = null;
+
+    heroSlides.forEach(function (slide) {
+      slide.loading = "eager";
+      slide.decoding = "async";
+    });
 
     function showSlide(index) {
+      if (!heroSlides.length) return;
       activeSlide = (index + heroSlides.length) % heroSlides.length;
-      var upcoming = heroSlides[(activeSlide + 1) % heroSlides.length];
-      if (upcoming && upcoming.getAttribute("src")) {
-        var preload = new Image();
-        preload.src = upcoming.getAttribute("src");
-      }
       heroSlides.forEach(function (slide, slideIndex) {
-        var isActive = slideIndex === activeSlide;
-        slide.classList.toggle("is-active", isActive);
-        slide.setAttribute("aria-hidden", isActive ? "false" : "true");
+        var active = slideIndex === activeSlide;
+        slide.classList.toggle("is-active", active);
+        slide.setAttribute("aria-hidden", active ? "false" : "true");
       });
-      slideCaption.textContent = heroSlides[activeSlide].getAttribute("data-caption") || "Life at Procon Comprehensive Academy.";
+      if (slideCaption) {
+        slideCaption.textContent = heroSlides[activeSlide].getAttribute("data-caption") || "Life at Procon Comprehensive Academy.";
+      }
     }
 
     showSlide(0);
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && heroSlides.length > 1) {
-      window.setInterval(function () { showSlide(activeSlide + 1); }, 2500);
+    if (heroSlides.length > 1) {
+      if (carouselTimer) window.clearInterval(carouselTimer);
+      carouselTimer = window.setInterval(function () {
+        showSlide(activeSlide + 1);
+      }, 2500);
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          window.clearInterval(carouselTimer);
+          carouselTimer = null;
+        } else if (!carouselTimer) {
+          carouselTimer = window.setInterval(function () {
+            showSlide(activeSlide + 1);
+          }, 2500);
+        }
+      });
     }
   }
 
