@@ -14,7 +14,7 @@
     });
   }
 
-  // Scroll animations. Content is only hidden once this script runs, and not at all for reduced motion.
+  // Scroll animations — Knaps-style fade-up as elements enter the viewport.
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduceMotion) {
     var groups = [
@@ -29,7 +29,7 @@
         if (pending.indexOf(item) !== -1) return;
         var position = Array.prototype.indexOf.call(item.parentNode.children, item);
         item.setAttribute("data-anim", group[0]);
-        item.style.setProperty("--reveal-delay", (position % 4) * 110 + "ms");
+        item.style.setProperty("--reveal-delay", (position % 4) * 80 + "ms");
         item.classList.add("scroll-reveal");
         pending.push(item);
       });
@@ -48,12 +48,12 @@
       var atEnd = window.scrollY >= scrollable - 4;
       progress.style.transform = "scaleX(" + (scrollable > 0 ? window.scrollY / scrollable : 0) + ")";
       pending = pending.filter(function (item) {
-        if (!atEnd && item.getBoundingClientRect().top > viewHeight * 0.9) return true;
+        // Trigger a bit earlier so motion feels continuous while scrolling (like Knaps).
+        if (!atEnd && item.getBoundingClientRect().top > viewHeight * 0.92) return true;
         item.classList.add("scroll-revealed");
-        // Drop the helper classes afterwards so hover effects work normally.
         window.setTimeout(function () {
           item.classList.remove("scroll-reveal", "scroll-revealed");
-        }, 1800);
+        }, 900);
         return false;
       });
     };
@@ -63,7 +63,6 @@
     window.addEventListener("scroll", requestUpdate, { passive: true });
     window.addEventListener("resize", requestUpdate);
     window.addEventListener("load", requestUpdate);
-    // Wait one painted frame so items already on screen animate in too.
     window.requestAnimationFrame(requestUpdate);
   }
 
@@ -86,7 +85,7 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lightbox.hidden) closeLightbox(); });
   }
 
-  // Hero slideshow: the next photo dissolves in over the current one.
+  // Hero slideshow — 1.8s interval with a short crossfade.
   var heroCarousel = document.querySelector(".hero-slideshow");
   if (heroCarousel) {
     var heroSlides = Array.prototype.slice.call(heroCarousel.querySelectorAll(".hero-image"));
@@ -94,7 +93,7 @@
     var slideCaption = heroCarousel.querySelector(".slide-caption");
     var activeSlide = 0;
     var slideTimer = null;
-    var SLIDE_MS = 6500;
+    var SLIDE_MS = 1800;
 
     heroSlides.forEach(function (slide, index) {
       slide.loading = "eager";
@@ -116,15 +115,14 @@
           heroSlides.forEach(function (slide) {
             if (!slide.classList.contains("is-active")) slide.classList.remove("is-previous");
           });
-        }, 2700);
+        }, 700);
         if (!slideCaption) return;
         captionBox.classList.add("is-changing");
         window.setTimeout(function () {
           slideCaption.textContent = incoming.getAttribute("data-caption") || "Life at Procon Comprehensive Academy.";
           captionBox.classList.remove("is-changing");
-        }, 700);
+        }, 280);
       };
-      // Only start the fade once the photo has downloaded, so it never pops in half-loaded.
       if (incoming.decode) incoming.decode().then(reveal, reveal);
       else reveal();
     };
