@@ -317,3 +317,20 @@ p { text-wrap: pretty; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+
+/* Consistent photo rendering polish: subtle tonal lift without changing subjects */
+.photo-card img,
+.gallery img,
+.stage-card img,
+.story-visual img,
+.campus-feature img,
+.visit-panel img,
+.level-photo img {
+  image-rendering: auto;
+  backface-visibility: hidden;
+  filter: saturate(1.035) contrast(1.025);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
