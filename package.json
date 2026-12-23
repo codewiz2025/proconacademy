@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check api/enquiry.js",
+    "build": "node --check server.js && node --check api/enquiry.js && node scripts/build.js",
     "lint": "node --check server.js && node --check api/enquiry.js && node --check js/main.js"
   },
   "dependencies": {
