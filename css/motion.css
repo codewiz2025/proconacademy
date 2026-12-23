@@ -1,10 +1,10 @@
 /* ---------- Motion: page transitions ---------- */
 @view-transition { navigation: auto; }
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(18px) scale(0.992); filter: blur(2px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
 }
-main { animation: page-in 0.85s cubic-bezier(.16,1,.3,1) backwards; }
+main { animation: page-in 0.65s cubic-bezier(.22, 1, .36, 1) backwards; }
 .scroll-progress {
   position: fixed; top: 0; left: 0; z-index: 45;
   width: 100%; height: 3px;
@@ -14,72 +14,68 @@ main { animation: page-in 0.85s cubic-bezier(.16,1,.3,1) backwards; }
   transition: transform 80ms linear;
 }
 
-/* ---------- Motion: scroll reveals ---------- */
+/* ---------- Motion: scroll reveals (Knaps-style fade-up) ---------- */
 .scroll-reveal {
   opacity: 0;
-  transform: translate3d(0, 56px, 0);
+  transform: translate3d(0, 28px, 0);
   transition:
-    opacity 1s cubic-bezier(.16,1,.3,1),
-    transform 1s cubic-bezier(.16,1,.3,1),
-    filter 1s cubic-bezier(.16,1,.3,1);
+    opacity 0.7s cubic-bezier(.22, 1, .36, 1),
+    transform 0.7s cubic-bezier(.22, 1, .36, 1);
   transition-delay: var(--reveal-delay, 0ms);
-  filter: blur(4px);
-  will-change: opacity, transform, filter;
+  will-change: opacity, transform;
 }
-.scroll-reveal[data-anim="left"] { transform: translate3d(-56px, 12px, 0); }
-.scroll-reveal[data-anim="right"] { transform: translate3d(56px, 12px, 0); }
-.scroll-reveal[data-anim="zoom"] { transform: translate3d(0, 32px, 0) scale(.9); }
+.scroll-reveal[data-anim="left"] { transform: translate3d(-28px, 12px, 0); }
+.scroll-reveal[data-anim="right"] { transform: translate3d(28px, 12px, 0); }
+.scroll-reveal[data-anim="zoom"] { transform: translate3d(0, 20px, 0) scale(.96); }
 .scroll-reveal.scroll-revealed {
   opacity: 1;
   transform: none;
-  filter: none;
 }
 main, .footer { overflow-x: clip; }
 
-/* ---------- Motion: hero slideshow crossfade ---------- */
+/* ---------- Motion: hero slideshow crossfade (fast, for 1.8s interval) ---------- */
 .hero-slideshow { isolation: isolate; }
 .hero-image {
   position: absolute; inset: 0; z-index: 0;
   width: 100%; height: 100%;
   object-fit: cover;
   opacity: 0;
-  filter: saturate(1.06) contrast(1.04);
+  filter: saturate(1.05) contrast(1.03);
   will-change: opacity, transform, filter;
 }
 .hero-image.is-previous {
   z-index: 1;
   opacity: 1;
-  animation: hero-drift 12s ease-out both, hero-fade-out 2.6s cubic-bezier(.4,0,.2,1) both;
+  animation: hero-drift 6s ease-out both, hero-fade-out 0.65s cubic-bezier(.4, 0, .2, 1) both;
 }
 .hero-image.is-active {
   z-index: 2;
   opacity: 1;
-  animation: hero-drift 12s ease-out both, hero-fade-in 2.6s cubic-bezier(.4,0,.2,1) both;
+  animation: hero-drift 6s ease-out both, hero-fade-in 0.65s cubic-bezier(.4, 0, .2, 1) both;
 }
 @keyframes hero-fade-in {
-  from { opacity: 0; filter: blur(12px) brightness(1.12) saturate(1.1); }
-  40% { opacity: 1; }
-  to { opacity: 1; filter: saturate(1.06) contrast(1.04); }
+  from { opacity: 0; transform: scale(1.06); filter: brightness(1.06); }
+  to { opacity: 1; transform: scale(1); filter: saturate(1.05) contrast(1.03); }
 }
 @keyframes hero-fade-out {
-  from { opacity: 1; filter: saturate(1.06) contrast(1.04); }
-  to { opacity: 0.55; filter: blur(6px) brightness(0.95) saturate(0.95); }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 @keyframes hero-drift {
-  from { transform: scale(1.12) translate3d(0, 0, 0); }
-  to { transform: scale(1) translate3d(0, -1.5%, 0); }
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
 }
 .image-caption, .image-index { z-index: 3; }
 .image-caption > span:last-child {
-  transition: opacity .55s cubic-bezier(.16,1,.3,1), transform .55s cubic-bezier(.16,1,.3,1);
+  transition: opacity .35s ease, transform .35s ease;
 }
 .image-caption.is-changing > span:last-child {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(6px);
 }
 
 @media (prefers-reduced-motion: reduce) {
   main, .hero-image.is-active, .hero-image.is-previous { animation: none; }
-  .scroll-reveal { opacity: 1; transform: none; filter: none; transition: none; }
+  .scroll-reveal { opacity: 1; transform: none; transition: none; }
   .scroll-progress { display: none; }
 }
