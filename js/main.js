@@ -59,6 +59,11 @@
 
     function showSlide(index) {
       activeSlide = (index + heroSlides.length) % heroSlides.length;
+      var upcoming = heroSlides[(activeSlide + 1) % heroSlides.length];
+      if (upcoming && upcoming.getAttribute("src")) {
+        var preload = new Image();
+        preload.src = upcoming.getAttribute("src");
+      }
       heroSlides.forEach(function (slide, slideIndex) {
         var isActive = slideIndex === activeSlide;
         slide.classList.toggle("is-active", isActive);
@@ -68,7 +73,9 @@
     }
 
     showSlide(0);
-    window.setInterval(function () { showSlide(activeSlide + 1); }, 2500);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && heroSlides.length > 1) {
+      window.setInterval(function () { showSlide(activeSlide + 1); }, 2500);
+    }
   }
 
   var whatsappLink = document.createElement("a");
