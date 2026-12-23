@@ -68,31 +68,46 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lightbox.hidden) closeLightbox(); });
   }
 
-  // Hero slideshow: rotate images independently of reduced-motion preferences.
+  // True two-layer crossfade: outgoing image fades away above incoming image.
   var heroCarousel = document.querySelector(".hero-slideshow");
   if (heroCarousel) {
     var heroSlides = Array.prototype.slice.call(heroCarousel.querySelectorAll(".hero-image"));
     var slideCaption = heroCarousel.querySelector(".slide-caption");
     var activeSlide = 0;
     var slideTimer = null;
+    var changing = false;
     heroSlides.forEach(function (slide) {
       slide.loading = "eager";
       slide.decoding = "async";
+      slide.classList.remove("is-leaving");
     });
     function showSlide(index) {
-      if (!heroSlides.length) return;
-      activeSlide = (index + heroSlides.length) % heroSlides.length;
-      heroSlides.forEach(function (slide, i) {
-        var active = i === activeSlide;
-        slide.classList.toggle("is-active", active);
-        slide.setAttribute("aria-hidden", active ? "false" : "true");
-      });
+      if (heroSlides.length < 2 || changing) return;
+      changing = true;
+      var nextIndex = (index + heroSlides.length) % heroSlides.length;
+      var outgoing = heroSlides[activeSlide];
+      var incoming = heroSlides[nextIndex];
+      incoming.classList.remove("is-leaving");
+      incoming.classList.add("is-active");
+      incoming.setAttribute("aria-hidden", "false");
+      outgoing.classList.remove("is-active");
+      outgoing.classList.add("is-leaving");
+      outgoing.setAttribute("aria-hidden", "true");
+      activeSlide = nextIndex;
       if (slideCaption) slideCaption.textContent =
-        heroSlides[activeSlide].getAttribute("data-caption") || "Life at Procon Comprehensive Academy.";
+        incoming.getAttribute("data-caption") || "Life at Procon Comprehensive Academy.";
+      window.setTimeout(function () {
+        outgoing.classList.remove("is-leaving");
+        changing = false;
+      }, 1500);
     }
-    showSlide(0);
+    heroSlides.forEach(function (slide, index) {
+      if (index !== 0) slide.setAttribute("aria-hidden", "true");
+    });
     if (heroSlides.length > 1) {
-      slideTimer = window.setInterval(function () { showSlide(activeSlide + 1); }, 2500);
+      slideTimer = window.setInterval(function () {
+        showSlide(activeSlide + 1);
+      }, 2500);
       document.addEventListener("visibilitychange", function () {
         if (document.hidden && slideTimer) {
           window.clearInterval(slideTimer);
