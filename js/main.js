@@ -14,6 +14,24 @@
     });
   }
 
+  var revealTargets = document.querySelectorAll(".section-heading, .stage-card, .story-visual, .story-copy, .campus-feature, .visit-panel, .page-hero .wrap, .excursion-section, .gallery li, .level-photo, .photo-card");
+  if (revealTargets.length && "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    revealTargets.forEach(function (target, index) {
+      target.setAttribute("data-reveal", "");
+      target.style.setProperty("--reveal-delay", (index % 4) * 70 + "ms");
+    });
+    document.body.classList.add("reveal-ready");
+    var revealObserver = new IntersectionObserver(function (entries, observer) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
+    revealTargets.forEach(function (target) { revealObserver.observe(target); });
+  }
+
   var lightbox = document.getElementById("lightbox");
   if (lightbox) {
     var lightboxImg = document.getElementById("lightbox-img");
@@ -41,7 +59,6 @@
     var nextSlide = heroCarousel.querySelector(".slide-next");
     var toggleSlideshow = heroCarousel.querySelector(".slide-toggle");
     var slideCaption = heroCarousel.querySelector(".slide-caption");
-    var captions = ["A welcoming school community.", "Celebrating learning and achievement.", "Room to play, gather and grow.", "A bright space for active play."];
     var activeSlide = 0;
     var isPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var timer;
@@ -58,7 +75,7 @@
         slide.setAttribute("aria-hidden", isActive ? "false" : "true");
       });
       slideCount.textContent = (activeSlide + 1) + " / " + heroSlides.length;
-      slideCaption.textContent = captions[activeSlide];
+      slideCaption.textContent = heroSlides[activeSlide].getAttribute("data-caption") || "Life at Procon Comprehensive Academy.";
     }
 
     showSlide(0);
