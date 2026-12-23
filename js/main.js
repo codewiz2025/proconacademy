@@ -14,6 +14,58 @@
     });
   }
 
+  // Scroll animations — Knaps-style fade-up as elements enter the viewport.
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion) {
+    var groups = [
+      ["up", ".page-hero .wrap > *:not(.admissions-hero-grid), .section-heading, .head-row, .story-copy > *, .excursion-section > :not(.gallery), .pillars > li, .steps > li, .faq details, .contact-card, .card.visit, .cta-row > *, .footer-grid > *"],
+      ["zoom", ".stage-card, .campus-feature, .gallery > li, .about-photo-grid img, .visit-panel"],
+      ["left", ".story-visual, .split > :nth-child(odd), .admissions-hero-grid > :first-child, .contact-grid > :first-child"],
+      ["right", ".split > :nth-child(even), .admissions-hero-grid > :last-child, .contact-grid > :last-child"]
+    ];
+    var pending = [];
+    groups.forEach(function (group) {
+      document.querySelectorAll(group[1]).forEach(function (item) {
+        if (pending.indexOf(item) !== -1) return;
+        var position = Array.prototype.indexOf.call(item.parentNode.children, item);
+        item.setAttribute("data-anim", group[0]);
+        item.style.setProperty("--reveal-delay", (position % 4) * 80 + "ms");
+        item.classList.add("scroll-reveal");
+        pending.push(item);
+      });
+    });
+
+    var progress = document.createElement("div");
+    progress.className = "scroll-progress";
+    progress.setAttribute("aria-hidden", "true");
+    document.body.appendChild(progress);
+
+    var queued = false;
+    var update = function () {
+      queued = false;
+      var viewHeight = window.innerHeight;
+      var scrollable = document.documentElement.scrollHeight - viewHeight;
+      var atEnd = window.scrollY >= scrollable - 4;
+      progress.style.transform = "scaleX(" + (scrollable > 0 ? window.scrollY / scrollable : 0) + ")";
+      pending = pending.filter(function (item) {
+        // Trigger a bit earlier so motion feels continuous while scrolling (like Knaps).
+        if (!atEnd && item.getBoundingClientRect().top > viewHeight * 0.92) return true;
+        item.classList.add("scroll-revealed");
+        window.setTimeout(function () {
+          item.classList.remove("scroll-reveal", "scroll-revealed");
+        }, 900);
+        return false;
+      });
+    };
+    var requestUpdate = function () {
+      if (!queued) { queued = true; window.requestAnimationFrame(update); }
+    };
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+    window.addEventListener("load", requestUpdate);
+    window.requestAnimationFrame(requestUpdate);
+  }
+
   var lightbox = document.getElementById("lightbox");
   if (lightbox) {
     var lightboxImg = document.getElementById("lightbox-img");
@@ -31,6 +83,64 @@
     lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
     document.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lightbox.hidden) closeLightbox(); });
+  }
+
+  // Hero slideshow — 1.8s interval with a short crossfade.
+  var heroCarousel = document.querySelector(".hero-slideshow");
+  if (heroCarousel) {
+    var heroSlides = Array.prototype.slice.call(heroCarousel.querySelectorAll(".hero-image"));
+    var captionBox = heroCarousel.querySelector(".image-caption");
+    var slideCaption = heroCarousel.querySelector(".slide-caption");
+    var activeSlide = 0;
+    var slideTimer = null;
+    var SLIDE_MS = 1800;
+
+    heroSlides.forEach(function (slide, index) {
+      slide.loading = "eager";
+      if (index !== 0) slide.setAttribute("aria-hidden", "true");
+    });
+
+    var showSlide = function (index) {
+      var incoming = heroSlides[index];
+      var reveal = function () {
+        var outgoing = heroSlides[activeSlide];
+        heroSlides.forEach(function (slide) { slide.classList.remove("is-previous"); });
+        outgoing.classList.remove("is-active");
+        outgoing.classList.add("is-previous");
+        outgoing.setAttribute("aria-hidden", "true");
+        incoming.classList.add("is-active");
+        incoming.setAttribute("aria-hidden", "false");
+        activeSlide = index;
+        window.setTimeout(function () {
+          heroSlides.forEach(function (slide) {
+            if (!slide.classList.contains("is-active")) slide.classList.remove("is-previous");
+          });
+        }, 700);
+        if (!slideCaption) return;
+        captionBox.classList.add("is-changing");
+        window.setTimeout(function () {
+          slideCaption.textContent = incoming.getAttribute("data-caption") || "Life at Procon Comprehensive Academy.";
+          captionBox.classList.remove("is-changing");
+        }, 280);
+      };
+      if (incoming.decode) incoming.decode().then(reveal, reveal);
+      else reveal();
+    };
+
+    var start = function () {
+      if (slideTimer || heroSlides.length < 2) return;
+      slideTimer = window.setInterval(function () {
+        showSlide((activeSlide + 1) % heroSlides.length);
+      }, SLIDE_MS);
+    };
+    var stop = function () {
+      window.clearInterval(slideTimer);
+      slideTimer = null;
+    };
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop(); else start();
+    });
+    start();
   }
 
   var whatsappLink = document.createElement("a");

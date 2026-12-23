@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gallery · Procon Comprehensive Academy</title>
   <meta name="claude:search" content="A multipage school website with home, about, academics, admissions, gallery and contact pages. Navy and blue gradient design with photos of pupils, level descriptions from day-care to secondary, an enquiry process, FAQ and an enquiry form. Resembles a private school brochure site.">
-  <meta name="description" content="Photos from Procon Comprehensive Academy, Lugbe Abuja: classes, pupils, celebrations and notices.">
+  <meta name="description" content="See Procon Comprehensive Academy pupils on excursions to Airport Station and the Obasanjo Space Centre, plus a look around campus.">
   <meta name="theme-color" content="#0B2148">
   <link rel="icon" href="photos/crest.png" type="image/png">
   <link rel="apple-touch-icon" href="photos/crest.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,520;9..144,640;9..144,700&family=Outfit:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=20261219-layout">
+  <link rel="stylesheet" href="css/styles.css?v=20261223-motion2">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -32,9 +32,8 @@
         <a href="academics.html">Academics</a>
         <a href="admissions.html">Admissions</a>
         <a href="gallery.html" aria-current="page">Gallery</a>
-        <a href="contact.html">Contact</a>
         <a href="https://procon-portal.mathplus.workers.dev/">Portal</a>
-  <a class="btn btn-navy" href="contact.html">Enquire</a>
+  <a class="btn btn-navy" href="enquire.html">Enquire</a>
       </nav>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav">
         <span class="sr-only">Open menu</span>
@@ -48,7 +47,6 @@
       <a href="academics.html">Academics</a>
       <a href="admissions.html">Admissions</a>
       <a href="gallery.html" aria-current="page">Gallery</a>
-      <a href="contact.html">Contact</a>
       <a href="https://procon-portal.mathplus.workers.dev/">Portal</a>
     </nav>
   </header>
@@ -57,70 +55,40 @@
     <section class="page-hero">
       <div class="wrap">
         <p class="kicker kicker-mist">Gallery</p>
-        <h1>The academy, as it actually looks.</h1>
-        <p class="lede">Selected moments from school life at Procon. Choose a photo to view it larger.</p>
+        <h1>Learning beyond the classroom.</h1>
+        <p class="lede">A look back at Procon pupils exploring Abuja, discovering space science and enjoying life around campus. Choose a photo to view it larger.</p>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap">
-        <h2 class="h-sm">Pupils and classes</h2>
-        <ul class="gallery">
-        <li class="wide">
-          <button type="button" data-full="photos/life-nursery.jpg">
-            <img src="photos/life-nursery.jpg" alt="Nursery pupils gathered with their teacher" loading="lazy">
-          </button>
-        </li>
-        <li class="wide">
-          <button type="button" data-full="photos/life-seniors.jpg">
-            <img src="photos/life-seniors.jpg" alt="Secondary pupils posing together outside" loading="lazy">
-          </button>
-        </li>
-        <li class="">
-          <button type="button" data-full="photos/life-teaching.png">
-            <img src="photos/life-teaching.png" alt="A teacher presenting certificates" loading="lazy">
-          </button>
-        </li>
-        <li class="">
-          <button type="button" data-full="photos/life-slates.jpg">
-            <img src="photos/life-slates.jpg" alt="Young pupils holding their writing slates" loading="lazy">
-          </button>
-        </li>
-        </ul>
+        <section class="excursion-section" aria-labelledby="airport-excursion-heading">
+          <p class="kicker">Abuja city visit · 11 December 2019</p>
+          <h2 class="h-sm" id="airport-excursion-heading">Excursion from Metro to Airport Station</h2>
+          <p class="excursion-intro">Pupils and teachers explore the airport station together on a day of travel, discovery and shared memories.</p>
+          <ul class="gallery" aria-label="Airport Station excursion photographs">
+            <li><button type="button" data-full="photos/airport/airport-01.jpg"><img src="photos/airport/airport-01.jpg" alt="Pupils and teachers gathered outside during their visit to Airport Station" loading="lazy"></button></li>
+            <li><button type="button" data-full="photos/airport/airport-02.jpg"><img src="photos/airport/airport-02.jpg" alt="A large group of Procon pupils at Airport Station" loading="lazy"></button></li>
+            <li><button type="button" data-full="photos/airport/airport-03.jpg"><img src="photos/airport/airport-03.jpg" alt="Pupils listening to their teachers during the airport visit" loading="lazy"></button></li>
+            <li><button type="button" data-full="photos/airport/airport-04.jpg"><img src="photos/airport/airport-04.jpg" alt="Pupils gathered inside Airport Station with their teachers" loading="lazy"></button></li>
+            <li><button type="button" data-full="photos/airport/airport-05.jpg"><img src="photos/airport/airport-05.jpg" alt="Procon pupils arriving together at a Metro station during their Airport Station excursion" loading="lazy"></button></li>
+            <li><button type="button" data-full="photos/airport/airport-06.jpg"><img src="photos/airport/airport-06.jpg" alt="Pupils gathered in the station during their excursion" loading="lazy"></button></li>
+          </ul>
+        </section>
 
-        <h2 class="h-sm">Around the school</h2>
-        <ul class="gallery gallery-small">
-        <li class="small">
-          <button type="button" data-full="photos/life-class.png">
-            <img src="photos/life-class.png" alt="Pupils gathered for a classroom activity" loading="lazy">
-          </button>
-        </li>
-        <li class="small">
-          <button type="button" data-full="photos/life-teaching.png">
-            <img src="photos/life-teaching.png" alt="A teacher presenting certificates" loading="lazy">
-          </button>
-        </li>
-        <li class="small">
-          <button type="button" data-full="photos/life-slates.jpg">
-            <img src="photos/life-slates.jpg" alt="Young pupils holding their writing slates" loading="lazy">
-          </button>
-        </li>
-        <li class="small">
-          <button type="button" data-full="photos/life-class.png">
-            <img src="photos/life-class.png" alt="Pupils gathered for a classroom activity" loading="lazy">
-          </button>
-        </li>
-        <li class="small">
-          <button type="button" data-full="photos/facebook-democracy-day.jpg">
-            <img src="photos/facebook-democracy-day.jpg" alt="Democracy Day celebration artwork from Procon" loading="lazy">
-          </button>
-        </li>
-        <li class="small">
-          <button type="button" data-full="photos/facebook-childrens-day.jpg">
-            <img src="photos/facebook-childrens-day.jpg" alt="Children’s Day celebration artwork from Procon" loading="lazy">
-          </button>
-        </li>
-        </ul>
+        <section class="excursion-section" aria-labelledby="space-excursion-heading">
+          <p class="kicker">Space-science visit</p>
+          <h2 class="h-sm" id="space-excursion-heading">Excursion to the National Space Research and Development Agency (Obasanjo Space Centre)</h2>
+          <p class="excursion-intro">A day among astronomy displays, science exhibits and hands-on discoveries at Nigeria’s national space centre.</p>
+          <ul class="gallery" aria-label="Obasanjo Space Centre excursion photographs">
+            <li><button type="button" data-full="photos/space/space-01.jpg"><img src="photos/space/space-01.jpg" alt="Pupil trying a virtual reality solar-system display" loading="lazy"></button></li>
+            <li><button type="button" data-full="photos/space/space-02.jpg"><img src="photos/space/space-02.jpg" alt="Pupils experiencing a space-science exhibit" loading="lazy"></button></li>
+            <li><button type="button" data-full="photos/space/space-03.jpg"><img src="photos/space/space-03.jpg" alt="Students gathered inside the space-science exhibition" loading="lazy"></button></li>
+            <li><button type="button" data-full="photos/space/space-04.jpg"><img src="photos/space/space-04.jpg" alt="Pupils exploring an exhibit at the Obasanjo Space Centre" loading="lazy"></button></li>
+            <li><button type="button" data-full="photos/space/space-05.jpg"><img src="photos/space/space-05.jpg" alt="Students taking part in a space-centre presentation" loading="lazy"></button></li>
+            <li><button type="button" data-full="photos/space/space-06.jpg"><img src="photos/space/space-06.jpg" alt="Pupils viewing a space and astronomy display" loading="lazy"></button></li>
+          </ul>
+        </section>
       </div>
     </section>
 
@@ -128,7 +96,7 @@
       <div class="wrap cta-row">
         <p>Come and see it in person.</p>
         <div class="cta-actions">
-          <a class="btn btn-ribbon" href="contact.html">Write to the school</a>
+          <a class="btn btn-ribbon" href="enquire.html">Write to the school</a>
           <a class="btn btn-light" href="tel:+2348055242610"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8h3.2l1.2 3.2-2 1.2a12 12 0 0 0 5.4 5.4l1.2-2 3.2 1.2V16a2 2 0 0 1-2.2 2A15.2 15.2 0 0 1 5 6a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Call 0805 524 2610</a>
         </div>
       </div>
@@ -178,6 +146,6 @@
     </div>
   </div>
 
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=20261223-motion2"></script>
 </body>
 </html>

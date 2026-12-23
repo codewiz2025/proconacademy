@@ -1,0 +1,81 @@
+/* ---------- Motion: page transitions ---------- */
+@view-transition { navigation: auto; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+main { animation: page-in 0.65s cubic-bezier(.22, 1, .36, 1) backwards; }
+.scroll-progress {
+  position: fixed; top: 0; left: 0; z-index: 45;
+  width: 100%; height: 3px;
+  background: linear-gradient(90deg, var(--blue), #3aa0d0);
+  transform: scaleX(0); transform-origin: left;
+  pointer-events: none;
+  transition: transform 80ms linear;
+}
+
+/* ---------- Motion: scroll reveals (Knaps-style fade-up) ---------- */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.7s cubic-bezier(.22, 1, .36, 1),
+    transform 0.7s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.scroll-reveal[data-anim="left"] { transform: translate3d(-28px, 12px, 0); }
+.scroll-reveal[data-anim="right"] { transform: translate3d(28px, 12px, 0); }
+.scroll-reveal[data-anim="zoom"] { transform: translate3d(0, 20px, 0) scale(.96); }
+.scroll-reveal.scroll-revealed {
+  opacity: 1;
+  transform: none;
+}
+main, .footer { overflow-x: clip; }
+
+/* ---------- Motion: hero slideshow crossfade (fast, for 1.8s interval) ---------- */
+.hero-slideshow { isolation: isolate; }
+.hero-image {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: saturate(1.05) contrast(1.03);
+  will-change: opacity, transform, filter;
+}
+.hero-image.is-previous {
+  z-index: 1;
+  opacity: 1;
+  animation: hero-drift 6s ease-out both, hero-fade-out 0.65s cubic-bezier(.4, 0, .2, 1) both;
+}
+.hero-image.is-active {
+  z-index: 2;
+  opacity: 1;
+  animation: hero-drift 6s ease-out both, hero-fade-in 0.65s cubic-bezier(.4, 0, .2, 1) both;
+}
+@keyframes hero-fade-in {
+  from { opacity: 0; transform: scale(1.06); filter: brightness(1.06); }
+  to { opacity: 1; transform: scale(1); filter: saturate(1.05) contrast(1.03); }
+}
+@keyframes hero-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes hero-drift {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+.image-caption, .image-index { z-index: 3; }
+.image-caption > span:last-child {
+  transition: opacity .35s ease, transform .35s ease;
+}
+.image-caption.is-changing > span:last-child {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main, .hero-image.is-active, .hero-image.is-previous { animation: none; }
+  .scroll-reveal { opacity: 1; transform: none; transition: none; }
+  .scroll-progress { display: none; }
+}
