@@ -1,2 +1,4 @@
 /* Restored from last good PR commit; improved motion lives in css/motion.css */
 @import url("https://cdn.jsdelivr.net/gh/codewiz2025/proconacademy@f500526a460f8e91f86cfb1c94de2d48e1763b9a/css/styles.css");
+
+.about-tagline { max-width: 34rem; margin: 1rem 0 0; color: var(--navy); font-size: clamp(1.05rem, 2vw, 1.2rem); line-height: 1.65; }
