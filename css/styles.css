@@ -519,3 +519,9 @@ body.inner-page .brand-name { font-weight: 700; letter-spacing: -0.035em; }
 /* Full street address is longer than the old area label: let it wrap instead of squeezing. */
 .topbar-row { flex-wrap: wrap; }
 .level .ticks { min-width: 0; }
+/* Two-up gallery for sets with only two photographs (Competitions) */
+.gallery.gallery-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.gallery.gallery-two img { height: auto; aspect-ratio: 4 / 3; }
+@media (max-width: 639px) {
+  .gallery.gallery-two { grid-template-columns: 1fr; }
+}
