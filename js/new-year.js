@@ -62,7 +62,7 @@
 
   function launch(x=w*(.12+Math.random()*.76), y=h*(.12+Math.random()*.36)){
     const startX=x+(Math.random()-.5)*Math.min(140,w*.18);
-    rockets.push({x:startX,y:h+12,tx:x,ty:y,v:6+Math.random()*2.5,
+    rockets.push({x:startX,y:h+12,tx:x,ty:y,v:12+Math.random()*5,
       color:palette[Math.floor(Math.random()*palette.length)],trail:[]});
   }
   function explode(r){
@@ -88,7 +88,7 @@
     ctx.fillRect(0,0,w,h);
 
     if(now-lastLaunch>nextLaunch && now-started<15500){
-      launch(); lastLaunch=now; nextLaunch=650+Math.random()*650;
+      launch(); lastLaunch=now; nextLaunch=220+Math.random()*320;
     }
 
     for(let i=rockets.length-1;i>=0;i--){
@@ -122,8 +122,8 @@
   }
   const started=performance.now();
   // Start with several immediate rockets so the preview never opens on an empty sky.
-  for(let i=0;i<5;i++)setTimeout(()=>launch(w*(.12+Math.random()*.76),h*(.12+Math.random()*.38)),i*320);
-  nextLaunch=500;
+  for(let i=0;i<8;i++)setTimeout(()=>launch(w*(.12+Math.random()*.76),h*(.12+Math.random()*.38)),i*140);
+  nextLaunch=180;
   raf=requestAnimationFrame(frame);
 
   setTimeout(()=>{overlay.style.opacity='0';},16500);
