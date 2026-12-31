@@ -14,57 +14,83 @@
     });
   }
 
-  // Scroll animations — Knaps-style fade-up as elements enter the viewport.
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!reduceMotion) {
-    var groups = [
-      ["up", ".page-hero .wrap > *:not(.admissions-hero-grid), .section-heading, .head-row, .story-copy > *, .excursion-section > :not(.gallery), .pillars > li, .steps > li, .faq details, .contact-card, .card.visit, .cta-row > *, .footer-grid > *"],
-      ["zoom", ".stage-card, .campus-feature, .gallery > li, .about-photo-grid img, .visit-panel"],
-      ["left", ".story-visual, .split > :nth-child(odd), .admissions-hero-grid > :first-child, .contact-grid > :first-child"],
-      ["right", ".split > :nth-child(even), .admissions-hero-grid > :last-child, .contact-grid > :last-child"]
-    ];
-    var pending = [];
-    groups.forEach(function (group) {
-      document.querySelectorAll(group[1]).forEach(function (item) {
-        if (pending.indexOf(item) !== -1) return;
-        var position = Array.prototype.indexOf.call(item.parentNode.children, item);
-        item.setAttribute("data-anim", group[0]);
-        item.style.setProperty("--reveal-delay", (position % 4) * 80 + "ms");
-        item.classList.add("scroll-reveal");
-        pending.push(item);
-      });
+  // Scroll animations — always active on phone and laptop, replaying smoothly scrolling down, up, and down again.
+  var groups = [
+    ["up", ".hero-copy > *, .page-hero .wrap > *:not(.admissions-hero-grid), .section-heading, .head-row, .story-copy > *, .excursion-section > :not(.gallery), .pillars > li, .steps > li, .faq details, .contact-card, .card.visit, .cta-row > *, .footer-grid > *"],
+    ["zoom", ".hero-visual, .stage-card, .campus-feature, .gallery > li, .about-photo-grid img, .visit-panel"],
+    ["left", ".story-visual, .split > :nth-child(odd), .admissions-hero-grid > :first-child, .contact-grid > :first-child"],
+    ["right", ".split > :nth-child(even), .admissions-hero-grid > :last-child, .contact-grid > :last-child"]
+  ];
+  var targets = [];
+  groups.forEach(function (group) {
+    document.querySelectorAll(group[1]).forEach(function (item) {
+      if (targets.indexOf(item) !== -1) return;
+      var position = Array.prototype.indexOf.call(item.parentNode.children, item);
+      item.setAttribute("data-anim", group[0]);
+      item.setAttribute("data-exit", "bottom");
+      item.style.setProperty("--reveal-delay", (position % 4) * 70 + "ms");
+      item.classList.add("scroll-reveal");
+      targets.push(item);
     });
+  });
 
-    var progress = document.createElement("div");
-    progress.className = "scroll-progress";
-    progress.setAttribute("aria-hidden", "true");
-    document.body.appendChild(progress);
+  var progress = document.createElement("div");
+  progress.className = "scroll-progress";
+  progress.setAttribute("aria-hidden", "true");
+  document.body.appendChild(progress);
 
-    var queued = false;
-    var update = function () {
-      queued = false;
-      var viewHeight = window.innerHeight;
-      var scrollable = document.documentElement.scrollHeight - viewHeight;
-      var atEnd = window.scrollY >= scrollable - 4;
-      progress.style.transform = "scaleX(" + (scrollable > 0 ? window.scrollY / scrollable : 0) + ")";
-      pending = pending.filter(function (item) {
-        // Trigger a bit earlier so motion feels continuous while scrolling (like Knaps).
-        if (!atEnd && item.getBoundingClientRect().top > viewHeight * 0.92) return true;
-        item.classList.add("scroll-revealed");
-        window.setTimeout(function () {
-          item.classList.remove("scroll-reveal", "scroll-revealed");
-        }, 900);
-        return false;
-      });
-    };
-    var requestUpdate = function () {
-      if (!queued) { queued = true; window.requestAnimationFrame(update); }
-    };
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate);
-    window.addEventListener("load", requestUpdate);
-    window.requestAnimationFrame(requestUpdate);
-  }
+  var queued = false;
+  var update = function () {
+    queued = false;
+    var viewHeight = window.innerHeight || document.documentElement.clientHeight;
+    var scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    var scrollable = Math.max(0, document.documentElement.scrollHeight - viewHeight);
+    var atTop = scrollTop <= 4;
+    var atEnd = scrollable > 0 && scrollTop >= scrollable - 4;
+
+    progress.style.transform = "scaleX(" + (scrollable > 0 ? Math.min(1, Math.max(0, scrollTop / scrollable)) : 0) + ")";
+
+    for (var i = 0; i < targets.length; i += 1) {
+      var item = targets[i];
+      var rect = item.getBoundingClientRect();
+      var isVisible = rect.top < viewHeight * 0.94 && rect.bottom > viewHeight * 0.06;
+      var forceVisible = (atEnd && rect.top < viewHeight && rect.bottom > 0) || (atTop && rect.top < viewHeight && rect.bottom > 0);
+
+      if (isVisible || forceVisible) {
+        if (!item.classList.contains("scroll-revealed")) {
+          item.classList.add("scroll-revealed");
+        }
+      } else if (rect.bottom <= 0) {
+        // Exited above viewport — prepare to slide down when scrolling back up.
+        item.setAttribute("data-exit", "top");
+        if (item.classList.contains("scroll-revealed")) {
+          item.classList.remove("scroll-revealed");
+        }
+      } else if (rect.top >= viewHeight) {
+        // Exited below viewport — prepare to slide up when scrolling down again.
+        item.setAttribute("data-exit", "bottom");
+        if (item.classList.contains("scroll-revealed")) {
+          item.classList.remove("scroll-revealed");
+        }
+      }
+    }
+  };
+  var requestUpdate = function () {
+    if (!queued) {
+      queued = true;
+      window.requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+  document.addEventListener("scroll", requestUpdate, { passive: true, capture: true });
+  window.addEventListener("resize", requestUpdate, { passive: true });
+  window.addEventListener("load", requestUpdate);
+  window.addEventListener("pageshow", requestUpdate);
+  // Double rAF guarantees initial hidden state paints before above-the-fold items animate in on tall laptop screens.
+  window.requestAnimationFrame(function () {
+    window.requestAnimationFrame(update);
+  });
 
   var lightbox = document.getElementById("lightbox");
   if (lightbox) {
