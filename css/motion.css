@@ -1,5 +1,4 @@
-/* ---------- Motion: page transitions ---------- */
-@view-transition { navigation: auto; }
+/* ---------- Motion: page entrance ---------- */
 @keyframes page-in {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
@@ -27,10 +26,10 @@ main {
 }
 .scroll-reveal[data-exit="top"] { transform: translate3d(0, -42px, 0); }
 .scroll-reveal[data-exit="bottom"] { transform: translate3d(0, 42px, 0); }
-.scroll-reveal[data-anim="left"] { transform: translate3d(-42px, 16px, 0); }
-.scroll-reveal[data-anim="left"][data-exit="top"] { transform: translate3d(-42px, -16px, 0); }
-.scroll-reveal[data-anim="right"] { transform: translate3d(42px, 16px, 0); }
-.scroll-reveal[data-anim="right"][data-exit="top"] { transform: translate3d(42px, -16px, 0); }
+.scroll-reveal[data-anim="left"] { transform: translate3d(-14px, 16px, 0); }
+.scroll-reveal[data-anim="left"][data-exit="top"] { transform: translate3d(-14px, -16px, 0); }
+.scroll-reveal[data-anim="right"] { transform: translate3d(14px, 16px, 0); }
+.scroll-reveal[data-anim="right"][data-exit="top"] { transform: translate3d(14px, -16px, 0); }
 .scroll-reveal[data-anim="zoom"] { transform: translate3d(0, 28px, 0) scale(.93); }
 .scroll-reveal[data-anim="zoom"][data-exit="top"] { transform: translate3d(0, -28px, 0) scale(.93); }
 .scroll-reveal.scroll-revealed {
@@ -41,6 +40,10 @@ main {
   transition-timing-function: cubic-bezier(.22, 1, .36, 1) !important;
   transition-delay: var(--reveal-delay, 0ms) !important;
 }
+.split > .scroll-reveal[data-anim="left"]:not(.scroll-revealed) { transform: translate3d(-10px, 16px, 0); }
+.split > .scroll-reveal[data-anim="left"]:not(.scroll-revealed)[data-exit="top"] { transform: translate3d(-10px, -16px, 0); }
+.split > .scroll-reveal[data-anim="right"]:not(.scroll-revealed) { transform: translate3d(10px, 16px, 0); }
+.split > .scroll-reveal[data-anim="right"]:not(.scroll-revealed)[data-exit="top"] { transform: translate3d(10px, -16px, 0); }
 main, .footer { overflow-x: clip; }
 
 /* ---------- Motion: hero slideshow crossfade (fast, for 1.8s interval) ---------- */
