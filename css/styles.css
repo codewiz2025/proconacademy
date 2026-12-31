@@ -1,4 +1,78 @@
 /* Restored from last good PR commit; improved motion lives in css/motion.css */
 @import url("https://cdn.jsdelivr.net/gh/codewiz2025/proconacademy@f500526a460f8e91f86cfb1c94de2d48e1763b9a/css/styles.css");
 
+/* Inner pages load Fraunces and Outfit; bind them to the shared type tokens. */
+body.inner-page {
+  --display: "Fraunces", Georgia, serif;
+  --sans: "Outfit", "Avenir Next", Arial, sans-serif;
+}
+body.inner-page h1,
+body.inner-page h2,
+body.inner-page h3 { letter-spacing: -0.025em; }
+body.inner-page .page-hero h1 { line-height: 1.06; letter-spacing: -0.03em; }
+body.inner-page .brand-name { font-weight: 700; letter-spacing: -0.035em; }
+
 .about-tagline { max-width: 34rem; margin: 1rem 0 0; color: var(--navy); font-size: clamp(1.05rem, 2vw, 1.2rem); line-height: 1.65; }
+
+/* About: crest and parent expectations */
+.crest-section .split {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.75rem;
+}
+.crest-section .crest {
+  width: 8.5rem;
+  height: auto;
+  margin: 0;
+  filter: drop-shadow(0 0.75rem 1.25rem rgba(22, 50, 79, 0.12));
+}
+.crest-copy { width: 100%; max-width: 46rem; }
+.crest-copy h2 { margin-bottom: 0.85rem; }
+.crest-copy p { line-height: 1.7; }
+.crest-copy h3 { margin: 2rem 0 0.45rem; font-size: clamp(1.35rem, 2vw, 1.65rem); line-height: 1.2; }
+.crest-copy strong { color: var(--navy); font-weight: 600; }
+.expectations-intro { margin-bottom: 0; }
+.parent-expectations { display: grid; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.parent-expectations li {
+  position: relative;
+  padding: 0.85rem 0 0.85rem 1.9rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  line-height: 1.6;
+}
+.parent-expectations li:last-child { border-bottom: 1px solid var(--line); }
+.parent-expectations li::before {
+  position: absolute;
+  top: 1.34rem;
+  left: 0.2rem;
+  width: 0.58rem;
+  height: 0.3rem;
+  border-bottom: 2px solid var(--blue);
+  border-left: 2px solid var(--blue);
+  content: "";
+  transform: rotate(-45deg);
+}
+@media (min-width: 900px) {
+  .crest-section .split {
+    grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+    justify-items: stretch;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .crest-section .crest { width: 100%; max-width: 13rem; margin-top: 0.25rem; }
+}
+
+/* Academics: closing motto */
+.signoff-band { padding-block: 0; }
+.level-signoff {
+  margin: 0;
+  padding-block: 1.6rem;
+  border-block: 1px solid var(--line);
+  color: var(--navy);
+  font-family: var(--display);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.level-signoff em { color: var(--blue); font-weight: 500; letter-spacing: 0; text-transform: none; }

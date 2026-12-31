@@ -40,6 +40,10 @@ main {
   transition-timing-function: cubic-bezier(.22, 1, .36, 1) !important;
   transition-delay: var(--reveal-delay, 0ms) !important;
 }
+.split > .scroll-reveal[data-anim="left"]:not(.scroll-revealed) { transform: translate3d(-10px, 16px, 0); }
+.split > .scroll-reveal[data-anim="left"]:not(.scroll-revealed)[data-exit="top"] { transform: translate3d(-10px, -16px, 0); }
+.split > .scroll-reveal[data-anim="right"]:not(.scroll-revealed) { transform: translate3d(10px, 16px, 0); }
+.split > .scroll-reveal[data-anim="right"]:not(.scroll-revealed)[data-exit="top"] { transform: translate3d(10px, -16px, 0); }
 main, .footer { overflow-x: clip; }
 
 /* ---------- Motion: hero slideshow crossfade (fast, for 1.8s interval) ---------- */
