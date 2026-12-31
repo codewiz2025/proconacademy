@@ -26,10 +26,10 @@ main {
 }
 .scroll-reveal[data-exit="top"] { transform: translate3d(0, -42px, 0); }
 .scroll-reveal[data-exit="bottom"] { transform: translate3d(0, 42px, 0); }
-.scroll-reveal[data-anim="left"] { transform: translate3d(-42px, 16px, 0); }
-.scroll-reveal[data-anim="left"][data-exit="top"] { transform: translate3d(-42px, -16px, 0); }
-.scroll-reveal[data-anim="right"] { transform: translate3d(42px, 16px, 0); }
-.scroll-reveal[data-anim="right"][data-exit="top"] { transform: translate3d(42px, -16px, 0); }
+.scroll-reveal[data-anim="left"] { transform: translate3d(-14px, 16px, 0); }
+.scroll-reveal[data-anim="left"][data-exit="top"] { transform: translate3d(-14px, -16px, 0); }
+.scroll-reveal[data-anim="right"] { transform: translate3d(14px, 16px, 0); }
+.scroll-reveal[data-anim="right"][data-exit="top"] { transform: translate3d(14px, -16px, 0); }
 .scroll-reveal[data-anim="zoom"] { transform: translate3d(0, 28px, 0) scale(.93); }
 .scroll-reveal[data-anim="zoom"][data-exit="top"] { transform: translate3d(0, -28px, 0) scale(.93); }
 .scroll-reveal.scroll-revealed {

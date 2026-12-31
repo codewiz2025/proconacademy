@@ -516,3 +516,6 @@ body.inner-page .brand-name { font-weight: 700; letter-spacing: -0.035em; }
   text-transform: uppercase;
 }
 .level-signoff em { color: var(--blue); font-weight: 500; letter-spacing: 0; text-transform: none; }
+/* Full street address is longer than the old area label: let it wrap instead of squeezing. */
+.topbar-row { flex-wrap: wrap; }
+.level .ticks { min-width: 0; }
