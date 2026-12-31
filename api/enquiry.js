@@ -86,7 +86,7 @@ module.exports = async function handler(req, res) {
   var child = clean(body.child, 120, false);
   var level = clean(body.level, 40, false);
   var message = clean(body.message, 4000, true);
-  var allowedLevels = ["", "Day-care", "Nursery", "Primary", "Secondary"];
+  var allowedLevels = ["", "Daycare", "Day-care", "Nursery", "Primary", "Secondary"];
 
   if (name.length < 2) {
     return respond(res, 400, { error: "Please enter your name." });
