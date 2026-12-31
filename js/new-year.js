@@ -4,7 +4,7 @@
   const lagosDate = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit'
   }).format(new Date());
-  if (!preview && !/^\\d{4}-01-01$/.test(lagosDate)) return;
+  if (!preview && !lagosDate.endsWith('-01-01')) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const overlay = document.createElement('div');
